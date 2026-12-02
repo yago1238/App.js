@@ -4,6 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "postinstall": "playwright install chromium",
+    "render": "node render.mjs",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {
@@ -18,6 +20,7 @@
   },
   "homepage": "https://github.com/yago1238/App.js#readme",
   "dependencies": {
+    "playwright": "^1.65.2",
     "three": "^0.170.0"
   }
 }

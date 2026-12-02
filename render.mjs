@@ -1,5 +1,6 @@
 // Renderiza a animação quadro a quadro e gera um MP4 com ffmpeg.
 // Uso: node render.mjs [saida.mp4] [fps] [largura] [altura]
+// Padrão: 1080x1920 (vertical, para Shorts). Para horizontal: node render.mjs out/lua.mp4 30 1920 1080
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 import { createServer } from 'node:http';
@@ -7,7 +8,7 @@ import { readFile } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
 import { extname, join, normalize } from 'node:path';
 
-const [out = 'out/lua.mp4', fps = '30', w = '1920', h = '1080'] = process.argv.slice(2);
+const [out = 'out/lua.mp4', fps = '30', w = '1080', h = '1920'] = process.argv.slice(2);
 const root = process.cwd();
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript' };
 
@@ -21,7 +22,7 @@ const server = createServer(async (req, res) => {
 }).listen(0);
 const port = server.address().port;
 
-const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: +w, height: +h } });
 page.on('pageerror', (e) => console.error('page error:', e));
 await page.goto(`http://localhost:${port}/index.html?render&w=${w}&h=${h}`);

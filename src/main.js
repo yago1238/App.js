@@ -7,6 +7,7 @@ import { scene1 } from './scenes.js';
 const params = new URLSearchParams(location.search);
 const W = Number(params.get('w')) || innerWidth;
 const H = Number(params.get('h')) || innerHeight;
+const portrait = H > W; // vertical (Shorts/Reels/TikTok)
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(params.has('w') ? 1 : devicePixelRatio);
@@ -105,11 +106,13 @@ const subEl = document.querySelector('#caption .sub');
 const capEl = document.getElementById('caption');
 const hudEl = document.getElementById('hud');
 
-const world = { THREE, scene, camera, earth, earthMesh, clouds, tide, moon, orbit, setOrbitRadius };
+const world = { THREE, scene, camera, earth, earthMesh, clouds, tide, moon, orbit, setOrbitRadius, portrait };
 
+const UP = new THREE.Vector3(0, 1, 0);
 let lastCaption = '';
 function applyState(st) {
   camera.position.copy(st.cam);
+  camera.up.copy(st.up || UP);
   camera.lookAt(st.look);
   const key = st.title + '|' + st.sub;
   if (key !== lastCaption) { titleEl.textContent = st.title; subEl.textContent = st.sub; lastCaption = key; }
